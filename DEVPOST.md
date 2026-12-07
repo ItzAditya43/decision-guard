@@ -3,7 +3,7 @@
 **Name:** Decision Guard
 **Tagline:** Your PR is about to undo a decision your team already made. Decision Guard tells you before merge.
 **Category:** Apps for Software Teams
-**Bonus prizes:** Best Agents (rovo:agent + rovo actions), Best apps with Teamwork Graph integration (only if we add it, see below)
+**Bonus prizes:** Best Agents - Rovo/Assignable agents (rovo:agent + 2 rovo actions)
 
 ## Inspiration
 Teams write decisions down (ADRs, Confluence pages) and then forget them. Six months later someone "simplifies" the code
@@ -34,6 +34,11 @@ that code. In Rovo, the agent explains both and suggests keeping the region look
 - Write links back into the Teamwork Graph so decisions, code and issues are connected for every agent.
 - Expose the two actions over the Rovo MCP server for use from IDE agents.
 - Learn which decisions are cited most and suggest new ADRs where teams keep tripping.
+
+## Try it
+- Source: https://github.com/ItzAditya43/decision-guard
+- Live CI demo (real PR comment): https://github.com/ItzAditya43/decision-guard-demo/pull/1
+- Install link: see INSTALL_LINK.txt (Jira + Confluence)
 
 ## Built with
 Atlassian Forge, Rovo, Jira, Confluence, JavaScript, Node.js, GitHub Actions, Bitbucket Pipelines
