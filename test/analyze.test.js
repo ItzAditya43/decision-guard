@@ -48,3 +48,23 @@ test('comment is silent with nothing found, else lists links', () => {
   const md = a.formatComment({ changes, decisions: [{ title: 'ADR-7', url: 'u', date: '2026-10-12', hits: ['compute_tax'] }], issues: [{ key: 'PAY-12', url: 'v', title: 'Tax wrong for EU', status: 'In Progress' }] });
   assert.match(md, /ADR-7/); assert.match(md, /PAY-12/); assert.match(md, /`compute_tax`/);
 });
+
+test('changes inside a function body are attributed to it', () => {
+  const d = `--- a/billing/invoice.py
++++ b/billing/invoice.py
+@@ -1,8 +1,7 @@
+ from billing.rates import get_rate
+ 
+ 
+ def compute_tax(amount, region):
+     """Tax."""
+-    rate = get_rate(region)
+-    return amount * rate
++    return round(amount * 0.18, 2)
+ 
+ 
+ def invoice_total(lines, region):
+`;
+  const c = a.parseDiff(d);
+  assert.deepStrictEqual(c[0].symbols, ['compute_tax']);
+});

@@ -1,0 +1,18 @@
+# Bitbucket Pipelines equivalent. Repository variables: DG_URL, DG_SECRET (secured), BB_TOKEN (repo access token, pull request write).
+pipelines:
+  pull-requests:
+    '**':
+      - step:
+          name: Decision Guard
+          image: atlassian/default-image:4
+          script:
+            - git fetch origin "$BITBUCKET_PR_DESTINATION_BRANCH"
+            - git diff "origin/$BITBUCKET_PR_DESTINATION_BRANCH"...HEAD > pr.diff
+            - jq -Rs '{diff:.}' pr.diff > body.json
+            - curl -sf -X POST -H 'content-type: application/json' -H "x-decision-guard-secret: $DG_SECRET" --data @body.json "$DG_URL" > result.json
+            - |
+              c=$(jq -r '.comment // empty' result.json)
+              [ -z "$c" ] && echo "Nothing relevant" && exit 0
+              jq -n --arg c "$c" '{content:{raw:$c}}' > comment.json
+              curl -sf -X POST -H "Authorization: Bearer $BB_TOKEN" -H 'content-type: application/json' --data @comment.json \
+                "https://api.bitbucket.org/2.0/repositories/$BITBUCKET_REPO_FULL_NAME/pullrequests/$BITBUCKET_PR_ID/comments"

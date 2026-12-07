@@ -1,0 +1,33 @@
+# GitHub Actions: comment on each pull request with the past decisions and open issues
+# that touch the changed code. Needs repo secrets DG_URL (the app's web trigger) and DG_SECRET.
+name: Decision Guard
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Ask Decision Guard
+        env:
+          DG_URL: ${{ secrets.DG_URL }}
+          DG_SECRET: ${{ secrets.DG_SECRET }}
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          git diff "$BASE"...HEAD > pr.diff
+          jq -Rs '{diff: .}' pr.diff > body.json
+          curl -sf -X POST -H 'content-type: application/json' -H "x-decision-guard-secret: $DG_SECRET" \
+               --data @body.json "$DG_URL" > result.json
+          comment=$(jq -r '.comment // empty' result.json)
+          if [ -n "$comment" ]; then
+            gh pr comment "$PR" --body "$comment" --edit-last || gh pr comment "$PR" --body "$comment"
+          else
+            echo "Nothing relevant found."
+          fi

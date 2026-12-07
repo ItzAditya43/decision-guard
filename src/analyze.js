@@ -21,11 +21,13 @@ function symbolIn(line) {
 function parseDiff(diff) {
   const files = [];
   let cur = null;
+  let enclosing = null; // last function/class seen above the current line (context or changed)
   for (const line of diff.split('\n')) {
     if (line.startsWith('+++ ')) {
       const path = line.slice(4).replace(/^b\//, '').trim();
       if (path === '/dev/null') { cur = null; continue; }
       cur = { file: path, symbols: new Set(), added: 0, removed: 0 };
+      enclosing = null;
       files.push(cur);
     } else if (!cur || line.startsWith('--- ')) {
       continue;
@@ -33,11 +35,17 @@ function parseDiff(diff) {
       // hunk header often carries the enclosing function: "@@ -1,3 +1,4 @@ def foo():"
       const ctx = line.replace(/^@@[^@]*@@\s?/, '');
       const s = ctx && symbolIn(ctx);
+      enclosing = s || null;
       if (s) cur.symbols.add(s);
     } else if (line.startsWith('+') || line.startsWith('-')) {
       line[0] === '+' ? cur.added++ : cur.removed++;
       const s = symbolIn(line.slice(1));
-      if (s) cur.symbols.add(s);
+      if (s) { cur.symbols.add(s); enclosing = s; }
+      else if (enclosing && /^[+-]\s/.test(line)) cur.symbols.add(enclosing); // indented change inside a function
+    } else if (line.startsWith(' ')) {
+      const s = symbolIn(line.slice(1));
+      if (s) enclosing = s;
+      else if (/^ \S/.test(line)) enclosing = null; // back at top level
     }
   }
   return files.map(f => ({ ...f, symbols: [...f.symbols] }));

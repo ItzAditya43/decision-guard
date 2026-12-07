@@ -42,7 +42,14 @@ modules:
           type: string
           required: true
           description: The function, class, file or module name to look up.
+  webtrigger:
+    - key: pr-check
+      function: web-check-fn
+      response:
+        type: dynamic
   function:
+    - key: web-check-fn
+      handler: guard.webCheck
     - key: check-change-fn
       handler: guard.checkChange
     - key: explain-code-fn
