@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#0b1220;color:#e8eefc;font:28px/1.5 system-ui,sans-serif}
+.c{max-width:1100px;padding:40px} h1{font-size:64px;margin:0 0 10px} .t{color:#8fb3ff} pre{background:#111a2e;padding:24px;border-radius:10px;font:20px/1.5 ui-monospace,monospace;white-space:pre-wrap}
+.add{color:#7ee787}.del{color:#ff7b72} .md{background:#fff;color:#1f2328;border-radius:10px;padding:24px 32px;font-size:20px;border:1px solid #d0d7de} .md a{color:#0969da} .md h4{margin:6px 0} .lab{font-size:18px;color:#8b949e;margin-bottom:8px}
+</style></head><body><div class="c" id="c"></div><script>
+const S={
+title:`<h1>Decision Guard</h1><div class="t">Your pull request is about to undo a decision your team already made.<br>Decision Guard tells you before merge.</div><p style="font-size:22px;color:#8b949e">Forge app for Jira + Confluence · Rovo agent · CI web trigger</p>`,
+problem:`<h1 style="font-size:44px">The problem</h1><p>Teams write decisions down in Confluence (ADRs), then forget them.</p><p>Months later someone "simplifies" the code back into the bug the decision was written to prevent. The reviewer doesn't remember either.</p>`,
+diff:`<div class="lab">Pull request: "Simplify tax: flat 18% and round per line"  (billing/invoice.py)</div><pre> def compute_tax(amount, region):
+<span class="del">-    """Tax for an invoice line. Rate comes from the region table (see ADR-003)."""
+-    rate = get_rate(region)
+-    return amount * rate</span>
+<span class="add">+    """Tax for an invoice line."""
++    return round(amount * 0.18, 2)</span></pre><p style="font-size:22px">Looks like a harmless cleanup.</p>`,
+how:`<h1 style="font-size:44px">How it works</h1><p>1. Parse the diff: files and the functions touched (even edits inside a function body).<br>2. Search Confluence decision pages (CQL) and open Jira issues (JQL) for those names.<br>3. Rank by how many changed names they mention; drop the rest. Nothing relevant = no comment.</p><p style="font-size:22px;color:#8b949e">Forge: rovo:agent + 2 actions (asUser permissions) + webtrigger for GitHub Actions / Bitbucket Pipelines (asApp + shared secret). Stores nothing.</p>`,
+end:`<h1>Decision Guard</h1><p>Install on Jira + Confluence, label decision pages, add the CI step.<br>Context at the moment of change.</p><p style="font-size:22px;color:#8b949e">github.com/ItzAditya43 · Codegeist 2026 · Apps for Software Teams</p>`};
+const k=location.hash.slice(1); if(k==='comment'){document.getElementById('c').innerHTML='<div class="lab">Comment returned by the live Decision Guard web trigger for this PR (posted by the CI step)</div><div class="md" id="md"></div>';
+ fetch('comment.html').then(r=>r.text()).then(h=>document.getElementById('md').innerHTML=h)} else document.getElementById('c').innerHTML=S[k]||S.title;
+</script></body></html>
