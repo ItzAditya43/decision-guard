@@ -1,0 +1,60 @@
+modules:
+  rovo:agent:
+    - key: decision-guard
+      name: Decision Guard
+      description: Links code changes to the team's past decisions and open issues before they are merged.
+      prompt: >
+        You are Decision Guard. You help developers avoid undoing decisions their team already made.
+
+        When the user pastes a diff or describes a code change, call the check-change action with the diff
+        and report what it returns: the past decisions and open issues that touch the changed code, with links.
+        Say plainly when nothing relevant was found. Do not invent decisions.
+
+        When the user asks why some code is the way it is, or about a function, class, file or module,
+        call the explain-code action with that name, then summarise the decisions it returns in two or three
+        sentences, quoting dates and linking the pages.
+      conversationStarters:
+        - Check this diff against past decisions
+        - Why is the billing code like this?
+      actions:
+        - check-change
+        - explain-code
+  action:
+    - key: check-change
+      name: Check a code change
+      function: check-change-fn
+      actionVerb: GET
+      description: Given a unified diff, finds Confluence decision pages and open Jira issues about the changed code.
+      inputs:
+        diff:
+          title: Diff
+          type: string
+          required: true
+          description: The unified diff (git diff output) of the change to check.
+    - key: explain-code
+      name: Explain why code is like this
+      function: explain-code-fn
+      actionVerb: GET
+      description: Given a function, class, file or module name, finds the decisions and open issues about it.
+      inputs:
+        name:
+          title: Code name
+          type: string
+          required: true
+          description: The function, class, file or module name to look up.
+  function:
+    - key: check-change-fn
+      handler: guard.checkChange
+    - key: explain-code-fn
+      handler: guard.explainCode
+permissions:
+  scopes:
+    - search:confluence
+    - read:confluence-content.summary
+    - read:jira-work
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/fd65763f-c65f-49cf-91a1-f43688dec994
