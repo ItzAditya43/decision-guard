@@ -5,6 +5,8 @@
 **Category:** Apps for Software Teams
 **Bonus prizes:** Best Agents - Rovo/Assignable agents (rovo:agent + 2 rovo actions)
 
+- Demo video: https://youtu.be/AF7P_R2RNOU
+
 ## Inspiration
 Teams write decisions down (ADRs, Confluence pages) and then forget them. Six months later someone "simplifies" the code
 back into the exact bug the decision was written to prevent. The reviewer doesn't remember either. The context exists in
